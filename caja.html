@@ -485,7 +485,13 @@ body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink);min-h
             <div id="fSecBase">
               <div class="g2">
                 <div class="fg"><label id="fDescLbl">Descripción del trabajo *</label><input type="text" id="fDesc" placeholder="ej: Volantes A5 color"></div>
-                <div class="fg"><label>Cliente</label><select id="fCliente"><option value="">Sin cliente</option><option value="1">Mostrador</option></select></div>
+                <div class="fg">
+                  <label style="display:flex; justify-content:space-between">
+                    Cliente 
+                    <a href="javascript:void(0)" onclick="abrirModalCliente(null)" style="font-size:0.75rem; color:var(--pri); font-weight:normal; text-decoration:none">➕ Crear Nuevo</a>
+                  </label>
+                  <select id="fCliente"><option value="">Sin cliente</option><option value="1">Mostrador</option></select>
+                </div>
               </div>
 
               <!-- Sección PEDIDO: opciones de imprenta + seña/total -->
