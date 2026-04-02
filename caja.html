@@ -417,38 +417,6 @@ body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink);min-h
 
 /* g2 en el formulario */
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:9px}
-
-/* ══ CATÁLOGO DASHBOARD ══ */
-.cat-kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}
-.cat-kpi{background:var(--s);border:1px solid var(--brd);border-radius:var(--rr);padding:14px 16px;box-shadow:var(--shadow)}
-.cat-kpi-lbl{font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);margin-bottom:5px}
-.cat-kpi-val{font-size:1.3rem;font-weight:800;letter-spacing:-.02em;font-family:'JetBrains Mono',monospace}
-.cat-kpi-val.usd{color:var(--grn)}.cat-kpi-val.ars{color:var(--red)}.cat-kpi-val.cat{color:var(--blu)}.cat-kpi-val.tot{color:var(--pur)}
-.cat-toolbar{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
-.cat-toolbar input{padding:7px 12px;border:1.5px solid var(--brd);border-radius:var(--rs);font-family:inherit;font-size:.82rem;outline:none;background:var(--bg);width:240px}
-.cat-toolbar input:focus{border-color:var(--red);background:#fff}
-.cat-table-wrap{background:var(--s);border:1px solid var(--brd);border-radius:var(--rr);box-shadow:var(--shadow);overflow:auto;max-height:calc(100vh - 280px)}
-.cat-table{width:100%;border-collapse:collapse;font-size:.78rem}
-.cat-table thead{position:sticky;top:0;z-index:2}
-.cat-table thead th{background:var(--ink);color:rgba(255,255,255,.85);padding:9px 12px;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;border-right:1px solid rgba(255,255,255,.08)}
-.cat-table thead th:last-child{border-right:none}
-.cat-table tbody tr{border-bottom:1px solid var(--brd);transition:background .1s}
-.cat-table tbody tr:hover{background:var(--s2)}
-.cat-table tbody tr.cat-sec-row{background:var(--s2)}
-.cat-table tbody tr.cat-group-hdr td{background:var(--ink);color:#fff;font-weight:700;padding:7px 12px;font-size:.72rem;letter-spacing:.04em}
-.cat-table tbody tr.cat-group-hdr td:first-child{border-radius:0}
-.cat-table td{padding:8px 12px;vertical-align:middle;border-right:1px solid var(--brd)}
-.cat-table td:last-child{border-right:none}
-.cat-td-num{font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--ink3);text-align:center}
-.cat-td-name{font-weight:600;color:var(--ink)}
-.cat-td-cat{font-size:.68rem;padding:2px 7px;border-radius:20px;background:var(--blu-l);color:var(--blu);font-weight:600;border:1px solid #a0c0e0;white-space:nowrap;display:inline-block}
-.cat-td-usd{font-family:'JetBrains Mono',monospace;color:var(--grn);font-weight:700;text-align:right;white-space:nowrap}
-.cat-td-ars{font-family:'JetBrains Mono',monospace;color:var(--red);font-weight:800;text-align:right;white-space:nowrap}
-.cat-td-time{text-align:center;font-size:.72rem;color:var(--ink3);white-space:nowrap}
-.cat-td-stars{text-align:center;letter-spacing:-.02em;font-size:.85rem}
-.cat-td-specs{font-size:.72rem;color:var(--ink3);font-style:italic}
-.cat-dolar-pill{background:var(--ink);color:#f0c060;padding:5px 12px;border-radius:20px;font-family:'JetBrains Mono',monospace;font-size:.78rem;font-weight:700;border:1px solid rgba(240,192,96,.3)}
-@media(max-width:1000px){.cat-kpi-row{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
@@ -476,7 +444,6 @@ body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink);min-h
     <button class="ntab adm" id="tabStock" onclick="goPage('stock',this)" style="display:none">📦 Stock</button>
     <button class="ntab adm" id="tabStats" onclick="goPage('stats',this)" style="display:none">📊 Stats</button>
     <button class="ntab adm" id="tabActividad" onclick="goPage('actividad',this)" style="display:none">🕓 Actividad</button>
-    <button class="ntab adm" id="tabCatalogo" onclick="goPage('catalogo',this)" style="display:none">📋 Catálogo</button>
     <button class="ntab adm" id="tabCfg" onclick="goPage('config',this)" style="display:none">⚙️ Config</button>
     <div class="nsp"></div>
     <div class="ninfo">
@@ -523,6 +490,11 @@ body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink);min-h
 
               <!-- Sección PEDIDO: opciones de imprenta + seña/total -->
               <div id="secPedido">
+                <!-- Selector inteligente de catálogo -->
+                <div class="fg" style="margin-bottom:8px">
+                  <label>📖 Producto de catálogo</label>
+                  <select id="fProducto" onchange="seleccionarProductoRapido()"><option value="">Ingreso manual / Trabajo a medida</option></select>
+                </div>
                 <!-- Opciones dinámicas de imprenta -->
                 <div class="g2" id="fOpcionesImprenta" style="margin-bottom:8px"><div class="fg"><label>Sustrato</label>
       <select id="fSustrato">
@@ -558,7 +530,7 @@ body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink);min-h
                   </div>
                 </div>
                 <div class="g3">
-                  <div class="fg"><label>Cantidad</label><input type="number" id="fCantidad" placeholder="1" min="1" value="1"></div>
+                  <div class="fg"><label>Cantidad</label><input type="number" id="fCantidad" placeholder="1" min="1" value="1" oninput="if(document.getElementById('fProducto').value) seleccionarProductoRapido(); calcMovPedido();"></div>
                   <div class="fg"><label>Precio total *</label><input type="number" id="fMonto" placeholder="0.00" min="0" step="0.01" oninput="calcMovPedido()"></div>
                   <div class="fg"><label>Fecha entrega</label><input type="date" id="fFechaEntrega"></div>
                 </div>
@@ -838,74 +810,6 @@ body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink);min-h
       <div class="empty" style="padding:32px">Seleccioná un rango de fechas</div>
     </div>
   </div>
-  </div>
-
-  <!-- CATÁLOGO DASHBOARD -->
-  <div class="page" id="pageCatalogo">
-    <div class="ptitle">
-      <span>📋 Catálogo de Productos <small id="catCount"></small></span>
-      <div style="display:flex;gap:8px;align-items:center">
-        <div class="cat-dolar-pill" id="catDolarPill">💵 Dólar blue: cargando...</div>
-        <button class="btn-p" style="font-size:.75rem;padding:6px 14px" onclick="abrirConfigDolar()">⚙️ Ajustar dólar</button>
-      </div>
-    </div>
-
-    <!-- KPI cards -->
-    <div class="cat-kpi-row" id="catKpiRow"></div>
-
-    <!-- Barra de herramientas -->
-    <div class="cat-toolbar">
-      <input type="text" id="catSearch" placeholder="🔍 Buscar producto..." oninput="renderCatalogo()">
-      <div class="ftabs" id="catTabs" style="flex:1"></div>
-    </div>
-
-    <!-- Tabla estilo Excel -->
-    <div class="cat-table-wrap">
-      <table class="cat-table" id="catTable">
-        <thead>
-          <tr>
-            <th style="width:36px">#</th>
-            <th style="min-width:220px">Producto</th>
-            <th style="width:120px">Categoría</th>
-            <th style="width:90px;text-align:right">USD</th>
-            <th style="width:110px;text-align:right">ARS</th>
-            <th style="width:90px;text-align:center">Entrega</th>
-            <th style="width:80px;text-align:center">Demanda</th>
-            <th>Especificaciones</th>
-          </tr>
-        </thead>
-        <tbody id="catTableBody"></tbody>
-      </table>
-    </div>
-
-    <!-- Modal ajustar dólar -->
-    <div id="modalDolar" style="display:none">
-      <div class="modal-ov" onclick="if(event.target===this)document.getElementById('modalDolar').style.display='none'">
-        <div class="modal-box" style="width:380px">
-          <div class="mhdr"><h3>⚙️ Panel de Control</h3><button class="mclose" onclick="document.getElementById('modalDolar').style.display='none'">✕</button></div>
-          <div class="mbody">
-            <div class="cff" style="margin-bottom:14px">
-              <label>💵 Valor dólar blue (ARS)</label>
-              <input type="number" id="inputDolar" min="1" step="1" style="font-size:1.1rem;font-weight:700;font-family:'JetBrains Mono',monospace">
-            </div>
-            <div class="cff" style="margin-bottom:14px">
-              <label>📈 Porcentaje de ganancia (%)</label>
-              <input type="number" id="inputGanancia" min="0" step="0.5">
-            </div>
-            <div style="background:var(--ink);border-radius:var(--rs);padding:11px 14px;margin-bottom:14px">
-              <div style="font-size:.65rem;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px">Fórmula</div>
-              <div style="font-family:'JetBrains Mono',monospace;font-size:.82rem;color:#f0c060">precio_ars = precio_usd × dólar × (1 + ganancia%)</div>
-            </div>
-          </div>
-          <div class="mfoot">
-            <button class="btn-s" onclick="document.getElementById('modalDolar').style.display='none'">Cancelar</button>
-            <button class="btn-p" onclick="guardarConfigDolar()">💾 Guardar</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
 </div>
 
 <!-- ══ MODALES ══ -->
@@ -925,6 +829,12 @@ body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink);min-h
             </select>
           </div>
         </div>
+        
+        <div class="cff" style="margin-bottom:9px; background:var(--grn-l); padding:8px 12px; border-radius:var(--rs); border:1px solid #a0d0b0">
+          <label style="color:var(--grn); font-weight:700">📖 Elegir del Catálogo</label>
+          <select id="opProducto" onchange="seleccionarProductoModal()"><option value="">Ingreso manual / Trabajo a medida</option></select>
+        </div>
+
         <div class="cff"><label>Descripción del trabajo *</label><input type="text" id="opDesc" placeholder="ej: Volantes A5 doble faz, 1000 unidades"></div>
 
         <!-- Atributos dinámicos: sustrato, gramaje, formato, terminación -->
@@ -970,7 +880,7 @@ body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink);min-h
         </div>
 
         <div class="g3">
-          <div class="cff"><label>Cantidad</label><input type="number" id="opCantidad" placeholder="1" min="1" value="1"></div>
+          <div class="cff"><label>Cantidad</label><input type="number" id="opCantidad" placeholder="1" min="1" value="1" oninput="if(document.getElementById('opProducto').value) seleccionarProductoModal(); calcOP();"></div>
           <div class="cff"><label>Precio *</label><input type="number" id="opPrecio" placeholder="0.00" min="0" step="0.01" oninput="calcOP()"></div>
           <div class="cff"><label>Fecha de entrega</label><input type="date" id="opFechaEntrega"></div>
         </div>
@@ -1339,7 +1249,7 @@ body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink);min-h
 // ═══════════════════════════════════════════════════════
 let currentUser=null, csrfToken='';
 let movimientos=[], clientes=[], ops=[], eventos=[], personal=[], stock=[], opciones={}, bizData={};
-let proveedores=[];
+let proveedores=[], catalogo=[];
 
 let tipoSel='pedido', filtroSel='todos', opFiltro='todos';
 let calYear=new Date().getFullYear(), calMonth=new Date().getMonth();
@@ -1412,7 +1322,7 @@ async function doLogin(){
 async function doLogout(){
   await api('logout',{});
   currentUser=null;csrfToken='';
-  movimientos=[];clientes=[];ops=[];eventos=[];personal=[];stock=[];opciones={};bizData={};proveedores=[];
+  movimientos=[];clientes=[];ops=[];eventos=[];personal=[];stock=[];opciones={};bizData={};proveedores=[];catalogo=[];
   mostrarLogin();
 }
 function mostrarLogin(){
@@ -1434,13 +1344,13 @@ async function iniciarApp(){
   document.getElementById('navUser').textContent=currentUser.user;
   document.getElementById('roleBadge').textContent=isAdmin()?'Admin':'Operador';
   document.getElementById('roleBadge').className='rbadge '+currentUser.rol;
-  if(isAdmin())['tabPersonal','tabStock','tabStats','tabActividad','tabCatalogo','tabCfg'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='';});
+  if(isAdmin())['tabPersonal','tabStock','tabStats','tabActividad','tabCfg'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='';});
   const now=new Date();
   document.getElementById('fechaHoy').value=now.toISOString().split('T')[0];
   document.getElementById('fHora').value=now.toTimeString().slice(0,5);
   document.getElementById('fVenc').value=now.toISOString().split('T')[0];
   document.getElementById('fechaLabel').textContent=now.toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-  await Promise.all([cargarClientes(),cargarOpciones(),cargarNegocio(),cargarProveedores()]);
+  await Promise.all([cargarClientes(),cargarOpciones(),cargarNegocio(),cargarProveedores(),cargarCatalogo()]);
   if(isAdmin()) { const d=await api('usuarios_get',{}); if(d) usuariosList=d; }
   await cargarCaja();
   poblarSelectClientes();poblarSelectOPs();poblarSelectProveedores();
@@ -1462,13 +1372,13 @@ async function iniciarApp(){
 
 // ── NAVEGACIÓN ───────────────────────────────────────
 function goPage(id,btn){
-  if(['personal','stock','stats','config','actividad','catalogo'].includes(id)&&!isAdmin()){toast('🔒 Solo administradores');return;}
+  if(['personal','stock','stats','config'].includes(id)&&!isAdmin()){toast('🔒 Solo administradores');return;}
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.ntab').forEach(b=>b.classList.remove('active'));
   const page=document.getElementById('page'+id.charAt(0).toUpperCase()+id.slice(1));
   if(page)page.classList.add('active');
   if(btn)btn.classList.add('active');
-  const acc={ops:cargarOPs,clientes:cargarClientes,proveedores:cargarProveedores,calendario:cargarCalendario,personal:cargarPersonal,stock:cargarStock,stats:cargarStats,config:renderConfigPage,actividad:cargarLog,catalogo:cargarCatalogo};
+  const acc={ops:cargarOPs,clientes:cargarClientes,proveedores:cargarProveedores,calendario:cargarCalendario,personal:cargarPersonal,stock:cargarStock,stats:cargarStats,config:renderConfigPage,actividad:cargarLog};
   if(acc[id])acc[id]();
 }
 
@@ -1882,6 +1792,105 @@ function updateOPsBadge(n){
 async function cargarOPs(){const d=await api('ops_get',{estado:opFiltro});if(d){ops=d;renderOPs();poblarSelectOPs();}}
 function filtrarOPs(btn,estado){document.querySelectorAll('#pageOps .ftab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');opFiltro=estado;cargarOPs();}
 async function cargarOpciones(){const d=await api('opciones_get',{});if(d){opciones=d;renderOpcionesImprenta();}}
+async function cargarCatalogo(){
+  const d=await api('catalogo_get',{});
+  if(d){
+    catalogo=d;
+    poblarSelectCatalogo();
+  }
+}
+
+function poblarSelectCatalogo() {
+  // Agrupar por categoría
+  const grupos = {};
+  catalogo.forEach(p => {
+    if(!grupos[p.category]) grupos[p.category] = [];
+    grupos[p.category].push(p);
+  });
+  
+  let html = `<option value="">Ingreso manual / Trabajo a medida</option>`;
+  for (const [cat, prods] of Object.entries(grupos)) {
+    html += `<optgroup label="📌 ${escH(cat)}">`;
+    prods.forEach(p => {
+      html += `<option value="${escH(p.id)}">${escH(p.name)} - ${fmtD(p.price)}</option>`;
+    });
+    html += `</optgroup>`;
+  }
+  
+  const fProd = document.getElementById('fProducto');
+  const opProd = document.getElementById('opProducto');
+  if(fProd) fProd.innerHTML = html;
+  if(opProd) opProd.innerHTML = html;
+}
+
+// -- Reglas Inteligentes de Materiales --
+const reglasMateriales = {
+  "Banners y Lonas": { sustratos: ["Lona front", "Lona back", "Vinilo", "Tela bandera"], formatos: ["Personalizado"] },
+  "Tarjetas y Entradas": { sustratos: ["Papel ilustración", "Papel obra", "Opalina"], formatos: ["9x5cm", "8.5x5.5cm", "10x15cm", "Personalizado"] },
+  "Folletos y Volantes": { sustratos: ["Papel ilustración", "Papel obra", "Bond"], formatos: ["A4", "A5", "A6", "10x15cm", "Personalizado"] },
+  "Ploteo y Vinilos": { sustratos: ["Vinilo", "Vinilo microperforado", "Vinilo transparente"], formatos: ["Personalizado", "100x70cm"] }
+};
+
+function aplicarReglasDropdowns(categoria, prefijo) {
+  const selectSustrato = document.getElementById(prefijo + 'Sustrato');
+  const selectFormato = document.getElementById(prefijo + 'Formato');
+  
+  if (!selectSustrato || !selectFormato) return;
+
+  // Si no hay reglas para la categoría, mostrar todo (restaurar)
+  const regla = Object.keys(reglasMateriales).find(k => categoria.toLowerCase().includes(k.toLowerCase())) 
+                ? reglasMateriales[Object.keys(reglasMateriales).find(k => categoria.toLowerCase().includes(k.toLowerCase()))] 
+                : null;
+  
+  // Filtrar o restaurar Sustratos
+  Array.from(selectSustrato.options).forEach(opt => {
+    if (opt.value === "") return; // Mantener opción vacía
+    if (regla && regla.sustratos) {
+      opt.style.display = regla.sustratos.includes(opt.value) ? '' : 'none';
+      if (!regla.sustratos.includes(opt.value) && selectSustrato.value === opt.value) selectSustrato.value = "";
+    } else {
+      opt.style.display = ''; // Mostrar todo
+    }
+  });
+
+  // Filtrar o restaurar Formatos
+  Array.from(selectFormato.options).forEach(opt => {
+    if (opt.value === "") return;
+    if (regla && regla.formatos) {
+      opt.style.display = regla.formatos.includes(opt.value) ? '' : 'none';
+      if (!regla.formatos.includes(opt.value) && selectFormato.value === opt.value) selectFormato.value = "";
+    } else {
+      opt.style.display = '';
+    }
+  });
+}
+
+function seleccionarProductoRapido() {
+  const op = document.getElementById('fProducto').value;
+  if (!op) { aplicarReglasDropdowns('', 'f'); return; }
+  const prod = catalogo.find(p => p.id === op);
+  if (prod) {
+    document.getElementById('fDesc').value = prod.name;
+    const qty = parseFloat(document.getElementById('fCantidad').value) || 1;
+    document.getElementById('fMonto').value = Math.round(prod.price * qty * 100) / 100;
+    aplicarReglasDropdowns(prod.category, 'f');
+    calcMovPedido();
+  }
+}
+
+function seleccionarProductoModal() {
+  const op = document.getElementById('opProducto').value;
+  if (!op) { aplicarReglasDropdowns('', 'op'); return; }
+  const prod = catalogo.find(p => p.id === op);
+  if (prod) {
+    document.getElementById('opDesc').value = prod.name;
+    const qty = parseFloat(document.getElementById('opCantidad').value) || 1;
+    document.getElementById('opPrecio').value = Math.round(prod.price * qty * 100) / 100;
+    aplicarReglasDropdowns(prod.category, 'op');
+    calcOP();
+  }
+}
+
 
 function renderOpAttrs(op){
   const grupos=[
@@ -2961,166 +2970,6 @@ document.addEventListener('keydown',e=>{
     ['opModal','clienteModal','proveedorModal','personalModal','adelantoModal','stockModal','eventoModal','reciboModal','pagoOPModal','menuWAModal','usuariosModal','cierreModal','historialCierresModal']
       .forEach(id=>cerrarM(id));
 });
-
-// ══════════════════════════════════════════
-//  CATÁLOGO DASHBOARD
-// ══════════════════════════════════════════
-let catProductos = [];
-let catCategoria = 'todos';
-let catConfig = { valor_dolar_blue: 1050, porcentaje_ganancia: 0 };
-
-async function cargarCatalogo() {
-  try {
-    const [prods, cfg] = await Promise.all([
-      api({ action: 'productos_get' }),
-      api({ action: 'configuracion_get' })
-    ]);
-    catProductos = prods || [];
-    catConfig = cfg || { valor_dolar_blue: 1050, porcentaje_ganancia: 0 };
-    actualizarDolarPill();
-    renderCatTabs();
-    renderCatalogo();
-  } catch(e) {
-    console.warn('Catálogo:', e.message);
-    document.getElementById('catTableBody').innerHTML =
-      `<tr><td colspan="8" class="empty">Error cargando datos. ¿Hay productos cargados?</td></tr>`;
-  }
-}
-
-function actualizarDolarPill() {
-  const pill = document.getElementById('catDolarPill');
-  if (pill) {
-    const d = parseFloat(catConfig.valor_dolar_blue || 1050);
-    const g = parseFloat(catConfig.porcentaje_ganancia || 0);
-    pill.textContent = `💵 $${d.toLocaleString('es-AR')} ${g > 0 ? '· +' + g + '%' : ''}`;
-  }
-}
-
-function renderCatTabs() {
-  const cats = [...new Set(catProductos.map(p => p.categoria_nombre).filter(Boolean))].sort();
-  const tabsEl = document.getElementById('catTabs');
-  if (!tabsEl) return;
-  tabsEl.innerHTML = `<button class="ftab ${catCategoria==='todos'?'active':''}" onclick="setCatTab('todos',this)">Todas</button>` +
-    cats.map(c => `<button class="ftab ${catCategoria===c?'active':''}" onclick="setCatTab('${escH(c)}',this)">${escH(c)}</button>`).join('');
-}
-
-function setCatTab(cat, btn) {
-  catCategoria = cat;
-  document.querySelectorAll('#catTabs .ftab').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  renderCatalogo();
-}
-
-function renderCatalogo() {
-  const q = (document.getElementById('catSearch')?.value || '').toLowerCase();
-  let rows = catProductos.filter(p => {
-    const matchCat = catCategoria === 'todos' || p.categoria_nombre === catCategoria;
-    const matchQ = !q || p.nombre.toLowerCase().includes(q) || (p.especificaciones||'').toLowerCase().includes(q) || (p.categoria_nombre||'').toLowerCase().includes(q);
-    return matchCat && matchQ;
-  });
-
-  // KPIs
-  renderCatKPIs(rows);
-
-  document.getElementById('catCount').textContent = `(${rows.length} productos)`;
-
-  if (!rows.length) {
-    document.getElementById('catTableBody').innerHTML =
-      `<tr><td colspan="8" class="empty">Sin productos que coincidan</td></tr>`;
-    return;
-  }
-
-  // Agrupar por categoría
-  const grupos = {};
-  rows.forEach(p => {
-    const cat = p.categoria_nombre || 'Sin categoría';
-    if (!grupos[cat]) grupos[cat] = [];
-    grupos[cat].push(p);
-  });
-
-  const dolar = parseFloat(catConfig.valor_dolar_blue || 1050);
-  const ganancia = parseFloat(catConfig.porcentaje_ganancia || 0);
-  const catColors = ['#e3f0ff','#e8f8ee','#fff8e3','#f5e8ff','#ffe8e8','#e8fff5','#f0e8ff','#fff0e8'];
-  const catList = Object.keys(grupos);
-
-  let html = '';
-  let rowNum = 0;
-  catList.forEach((cat, ci) => {
-    const hdrColor = catColors[ci % catColors.length];
-    const icon = getCatIcon(cat);
-    html += `<tr class="cat-group-hdr"><td colspan="8">${icon} ${escH(cat)} <span style="opacity:.5;font-size:.65rem;font-weight:400">(${grupos[cat].length} productos)</span></td></tr>`;
-    grupos[cat].forEach((p, i) => {
-      rowNum++;
-      const precioARS = p.precio_usd > 0 ? Math.round(p.precio_usd * dolar * (1 + ganancia / 100)) : 0;
-      const stars = renderStars(p.demanda || 0);
-      const rowBg = i % 2 === 0 ? '' : 'style="background:var(--s2)"';
-      html += `<tr ${rowBg}>
-        <td class="cat-td-num">${rowNum}</td>
-        <td class="cat-td-name">${escH(p.nombre)}</td>
-        <td><span class="cat-td-cat">${escH(p.categoria_nombre||'—')}</span></td>
-        <td class="cat-td-usd">${p.precio_usd > 0 ? 'U$S ' + parseFloat(p.precio_usd).toFixed(2) : '<span style="color:var(--ink3)">—</span>'}</td>
-        <td class="cat-td-ars">${precioARS > 0 ? 'ARS ' + precioARS.toLocaleString('es-AR') : '<span style="color:var(--ink3)">—</span>'}</td>
-        <td class="cat-td-time">${p.tiempo_entrega ? '⏱ ' + escH(p.tiempo_entrega) : '—'}</td>
-        <td class="cat-td-stars">${stars}</td>
-        <td class="cat-td-specs">${escH(p.especificaciones || '—')}</td>
-      </tr>`;
-    });
-  });
-
-  document.getElementById('catTableBody').innerHTML = html;
-}
-
-function renderCatKPIs(rows) {
-  const dolar = parseFloat(catConfig.valor_dolar_blue || 1050);
-  const ganancia = parseFloat(catConfig.porcentaje_ganancia || 0);
-  const withPrice = rows.filter(p => p.precio_usd > 0);
-  const avgUSD = withPrice.length ? withPrice.reduce((s,p) => s + parseFloat(p.precio_usd), 0) / withPrice.length : 0;
-  const avgARS = avgUSD * dolar * (1 + ganancia / 100);
-  const cats = new Set(rows.map(p => p.categoria_nombre).filter(Boolean));
-  const maxDemanda = rows.reduce((m, p) => p.demanda > m ? p.demanda : m, 0);
-  const estrella = rows.find(p => p.demanda === maxDemanda);
-
-  const el = document.getElementById('catKpiRow');
-  if (!el) return;
-  el.innerHTML = `
-    <div class="cat-kpi"><div class="cat-kpi-lbl">📦 Total Productos</div><div class="cat-kpi-val tot">${rows.length}</div></div>
-    <div class="cat-kpi"><div class="cat-kpi-lbl">🗂️ Categorías</div><div class="cat-kpi-val cat">${cats.size}</div></div>
-    <div class="cat-kpi"><div class="cat-kpi-lbl">💵 Precio promedio USD</div><div class="cat-kpi-val usd">U$S ${avgUSD.toFixed(2)}</div></div>
-    <div class="cat-kpi"><div class="cat-kpi-lbl">💰 Precio promedio ARS</div><div class="cat-kpi-val ars">$ ${Math.round(avgARS).toLocaleString('es-AR')}</div></div>
-    <div class="cat-kpi"><div class="cat-kpi-lbl">⭐ Más demandado</div><div class="cat-kpi-val" style="font-size:.9rem;color:var(--org)">${estrella ? escH(estrella.nombre) : '—'}</div></div>
-  `;
-}
-
-function renderStars(n) {
-  const full = Math.min(Math.max(Math.round(n), 0), 5);
-  if (full === 0) return '<span style="color:var(--ink3);font-size:.7rem">sin datos</span>';
-  return '⭐'.repeat(full) + '<span style="opacity:.25">☆</span>'.repeat(5 - full);
-}
-
-function getCatIcon(cat) {
-  const map = { 'Impresión Digital': '🖨️', 'Gran Formato': '🖼️', 'Señalética y Carteles': '🪧',
-    'Sublimación y Regalos': '🎁', 'Indumentaria': '👕', 'Packaging y Branding': '📦',
-    'Diseño Gráfico': '🎨', 'Máquinas e Insumos': '⚙️' };
-  return map[cat] || '📋';
-}
-
-function abrirConfigDolar() {
-  document.getElementById('inputDolar').value = catConfig.valor_dolar_blue || 1050;
-  document.getElementById('inputGanancia').value = catConfig.porcentaje_ganancia || 0;
-  document.getElementById('modalDolar').style.display = 'flex';
-}
-
-async function guardarConfigDolar() {
-  const dolar = parseFloat(document.getElementById('inputDolar').value) || 1050;
-  const ganancia = parseFloat(document.getElementById('inputGanancia').value) || 0;
-  await api({ action: 'configuracion_save', valor_dolar_blue: dolar, porcentaje_ganancia: ganancia });
-  catConfig.valor_dolar_blue = dolar;
-  catConfig.porcentaje_ganancia = ganancia;
-  document.getElementById('modalDolar').style.display = 'none';
-  actualizarDolarPill();
-  renderCatalogo();
-  toast('✅ Dólar blue actualizado');
-}
 </script>
 </body>
 </html>

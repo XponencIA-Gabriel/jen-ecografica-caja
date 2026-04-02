@@ -865,9 +865,9 @@ app.get('/api/public/categorias', async (req, res) => {
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
-// ── Catch-all: serve landing page ──
+// ── Catch-all: serve ERP ──
 app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+  res.sendFile(path.join(__dirname, 'caja.html'));
 });
 
 // ── Start ──
