@@ -1,21 +1,13 @@
-databases:
-  - name: grafica-pro-db
-    plan: free
-    databaseName: grafica_pro
-    user: grafica_user
-
 services:
   - type: web
-    name: grafica-pro
+    name: grafica-pro-caja
     runtime: node
     plan: free
     buildCommand: npm install
     startCommand: node server.js
     envVars:
       - key: DATABASE_URL
-        fromDatabase:
-          name: grafica-pro-db
-          property: connectionString
+        sync: false
       - key: SESSION_SECRET
         generateValue: true
       - key: NODE_ENV
