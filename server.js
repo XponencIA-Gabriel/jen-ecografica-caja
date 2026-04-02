@@ -305,6 +305,7 @@ app.all('/api', async (req, res) => {
     productos_get: handleProductosGet, producto_save: handleProductoSave, producto_del: handleProductoDel,
     configuracion_get: handleConfiguracionGet, configuracion_save: handleConfiguracionSave,
     ordenes_get: handleOrdenesGet, orden_save: handleOrdenSave, orden_estado: handleOrdenEstado,
+    catalogo_admin_get: handleProductosGet,
   };
 
   const handler = handlers[action];

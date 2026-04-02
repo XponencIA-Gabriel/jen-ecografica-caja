@@ -1810,15 +1810,16 @@ function poblarSelectCatalogo() {
   // Agrupar por categoría
   const grupos = {};
   catalogo.forEach(p => {
-    if(!grupos[p.category]) grupos[p.category] = [];
-    grupos[p.category].push(p);
+    const cat = p.categoria_nombre || 'Sin categoría';
+    if(!grupos[cat]) grupos[cat] = [];
+    grupos[cat].push(p);
   });
   
   let html = `<option value="">Ingreso manual / Trabajo a medida</option>`;
   for (const [cat, prods] of Object.entries(grupos)) {
     html += `<optgroup label="📌 ${escH(cat)}">`;
     prods.forEach(p => {
-      html += `<option value="${escH(p.id)}">${escH(p.name)} - ${fmtD(p.price)}</option>`;
+      html += `<option value="${escH(p.id)}">${escH(p.nombre)} - ${fmtD(p.precio_ars)}</option>`;
     });
     html += `</optgroup>`;
   }
@@ -1874,12 +1875,12 @@ function aplicarReglasDropdowns(categoria, prefijo) {
 function seleccionarProductoRapido() {
   const op = document.getElementById('fProducto').value;
   if (!op) { aplicarReglasDropdowns('', 'f'); return; }
-  const prod = catalogo.find(p => p.id === op);
+  const prod = catalogo.find(p => p.id == op);
   if (prod) {
-    document.getElementById('fDesc').value = prod.name;
+    document.getElementById('fDesc').value = prod.nombre;
     const qty = parseFloat(document.getElementById('fCantidad').value) || 1;
-    document.getElementById('fMonto').value = Math.round(prod.price * qty * 100) / 100;
-    aplicarReglasDropdowns(prod.category, 'f');
+    document.getElementById('fMonto').value = Math.round(prod.precio_ars * qty * 100) / 100;
+    aplicarReglasDropdowns(prod.categoria_nombre, 'f');
     calcMovPedido();
   }
 }
@@ -1887,12 +1888,12 @@ function seleccionarProductoRapido() {
 function seleccionarProductoModal() {
   const op = document.getElementById('opProducto').value;
   if (!op) { aplicarReglasDropdowns('', 'op'); return; }
-  const prod = catalogo.find(p => p.id === op);
+  const prod = catalogo.find(p => p.id == op);
   if (prod) {
-    document.getElementById('opDesc').value = prod.name;
+    document.getElementById('opDesc').value = prod.nombre;
     const qty = parseFloat(document.getElementById('opCantidad').value) || 1;
-    document.getElementById('opPrecio').value = Math.round(prod.price * qty * 100) / 100;
-    aplicarReglasDropdowns(prod.category, 'op');
+    document.getElementById('opPrecio').value = Math.round(prod.precio_ars * qty * 100) / 100;
+    aplicarReglasDropdowns(prod.categoria_nombre, 'op');
     calcOP();
   }
 }
