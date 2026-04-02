@@ -1799,7 +1799,7 @@ async function cargarOPs(){const d=await api('ops_get',{estado:opFiltro});if(d){
 function filtrarOPs(btn,estado){document.querySelectorAll('#pageOps .ftab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');opFiltro=estado;cargarOPs();}
 async function cargarOpciones(){const d=await api('opciones_get',{});if(d){opciones=d;renderOpcionesImprenta();}}
 async function cargarCatalogo(){
-  const d=await api('catalogo_get',{});
+  const d=await api('catalogo_admin_get',{});
   if(d){
     catalogo=d;
     poblarSelectCatalogo();
