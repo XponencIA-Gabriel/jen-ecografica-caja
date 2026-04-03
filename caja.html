@@ -176,6 +176,7 @@ body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink);min-h
 .st-prod{background:var(--blu-l);color:var(--blu);border:1px solid #90b8e0}
 .st-listo{background:var(--grn-l);color:var(--grn);border:1px solid #90c8a8}
 .st-entregado{background:var(--s3);color:var(--ink3);border:1px solid var(--brd)}
+.st-recibido{background:var(--pur-l);color:var(--pur);border:1px solid #c090e0}
 .op-card-body{padding:12px 13px}
 .op-client{font-size:.84rem;font-weight:700;color:var(--ink);margin-bottom:4px}
 .op-desc{font-size:.75rem;color:var(--ink3);margin-bottom:8px;line-height:1.5}
@@ -693,6 +694,7 @@ body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink);min-h
     </div>
     <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
       <button class="ftab active" onclick="filtrarOPs(this,'todos')">Todas</button>
+      <button class="ftab" onclick="filtrarOPs(this,'Recibido')" style="border-color:var(--pur);color:var(--pur)">🌐 Recibidas Web</button>
       <button class="ftab" onclick="filtrarOPs(this,'Presupuestado')">Presupuestadas</button>
       <button class="ftab" onclick="filtrarOPs(this,'En producción')">En producción</button>
       <button class="ftab" onclick="filtrarOPs(this,'Listo')">Listas</button>
@@ -2049,7 +2051,7 @@ function renderOPs(){
   const hoy=new Date().toISOString().split('T')[0];
   let lista=ops.filter(op=>!q||op.numero?.toLowerCase().includes(q)||op.descripcion?.toLowerCase().includes(q)||op.cliente_nombre?.toLowerCase().includes(q));
   if(!lista.length){el.innerHTML='<div class="empty" style="grid-column:1/-1">Sin órdenes de pedido</div>';return;}
-  const stMap={'Presupuestado':'st-presup','En producción':'st-prod','Listo':'st-listo','Entregado':'st-entregado'};
+  const stMap={'Presupuestado':'st-presup','En producción':'st-prod','Listo':'st-listo','Entregado':'st-entregado','Recibido':'st-recibido'};
   const urgIcon={normal:'',urgente:'🟡',muy_urgente:'🔴'};
   el.innerHTML=lista.map(op=>{
     const precio=parseFloat(op.precio||0);
@@ -2065,6 +2067,7 @@ function renderOPs(){
       op.forma_entrega==='envio'?'🚚 Envío':null,
     ].filter(Boolean);
     const urgBadge=op.urgencia&&op.urgencia!=='normal'?`<span class="badge-urgente">${urgIcon[op.urgencia]} ${op.urgencia==='urgente'?'Urgente':'¡Muy urgente!'}</span>`:'';
+    const webBadge=(op.creado_por==='ecommerce-web'||op.usuario==='ecommerce-web')?`<span class="tag" style="background:var(--pur);color:#fff;font-size:0.55rem;vertical-align:middle;margin-left:4px">🛒 E-COMMERCE</span>`:'';
 
     // Botones de estado — los que tienen WA muestran 📱 al pasar a ese estado
     const estadosBtns=['Presupuestado','En producción','Listo','Entregado'].map(st=>{
@@ -2085,7 +2088,7 @@ function renderOPs(){
 
     return `<div class="op-card${vencida?' op-vencida':''}${op.urgencia==='muy_urgente'?' op-urgente':''}${necesitaDiseño&&!diseñoHecho?' op-diseño-pend':''}">
       <div class="op-card-hdr">
-        <span class="op-num">${escH(op.numero)}${urgBadge}${vencida?'<span class="badge-urgente" style="background:#b00">Vencida</span>':''}</span>
+        <span class="op-num">${escH(op.numero)}${urgBadge}${vencida?'<span class="badge-urgente" style="background:#b00">Vencida</span>':''}${webBadge}</span>
         <span class="op-status ${stMap[op.estado]||''}">${escH(op.estado)}</span>
       </div>
       <div class="op-card-body">
