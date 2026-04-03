@@ -2924,11 +2924,15 @@ async function verHistorialCierres(){
 // ── LOG DE ACTIVIDAD ─────────────────────────────────
 const LOG_ICONS = {
   login:'🔑', op_nueva:'📋', op_edita:'✏️', op_estado:'🔄',
-  movimiento:'💵', cliente:'👥', login_fail:'⚠️'
+  movimiento:'💵', cliente:'👥', login_fail:'⚠️',
+  venta_web:'🌐', webhook_raw:'⚡', webhook_error:'❌',
+  webhook_debug:'🔍', debug:'🐞'
 };
 const LOG_COLORS = {
   login:'var(--grn)', op_nueva:'var(--blu)', op_edita:'var(--pur)',
-  op_estado:'var(--org)', movimiento:'var(--red)', cliente:'var(--ink2)'
+  op_estado:'var(--org)', movimiento:'var(--red)', cliente:'var(--ink2)',
+  venta_web:'var(--blu)', webhook_raw:'var(--pur)', webhook_error:'var(--red)',
+  webhook_debug:'var(--ink3)', debug:'var(--ink2)'
 };
 
 async function cargarLog(){
@@ -2955,6 +2959,8 @@ function renderLog(rows){
     </tr></thead>
     <tbody>${rows.map((r,i)=>{
       const uColor=getUserColor(r.usuario);
+      const icon = LOG_ICONS[r.tipo] || '•';
+      const color = LOG_COLORS[r.tipo] || 'var(--ink3)';
       let rawDt = r.fecha_hora || r.created_at || r.fecha;
       let dt = new Date(rawDt);
       
