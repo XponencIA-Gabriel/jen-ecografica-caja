@@ -1392,8 +1392,8 @@ function goPage(id,btn){
 
 // ── CAJA ─────────────────────────────────────────────
 const TCFG={pedido:{icon:'🛒',color:'var(--blu)',ing:true},cobro:{icon:'✅',color:'var(--grn)',ing:true},gasto:{icon:'💸',color:'var(--red)',ing:false},pago:{icon:'💳',color:'var(--red)',ing:false},pendiente:{icon:'⏳',color:'var(--org)',ing:false}};
-const MLBL={ef:'Efectivo',tr:'Transf.',mp:'MP/QR',db:'Débito',cr:'Crédito'};
-const MTAG={ef:'t-ef',tr:'t-tr',mp:'t-mp',db:'t-tc',cr:'t-tc'};
+const MLBL={ef:'Efectivo',tr:'Transf.',mp:'MP/QR',mercado_pago:'MP/QR',db:'Débito',cr:'Crédito'};
+const MTAG={ef:'t-ef',tr:'t-tr',mp:'t-mp',mercado_pago:'t-mp',db:'t-tc',cr:'t-tc'};
 
 function selTipo(btn){
   document.querySelectorAll('.tbtn').forEach(b=>b.classList.remove('active'));
@@ -1650,7 +1650,10 @@ function renderResumen(data){
     if(['pedido','cobro'].includes(r.tipo)){ing+=m;if(r.tipo==='pedido'){cPed++;sPed+=m;}else{cCob++;sCob+=m;}}
     if(['gasto','pago'].includes(r.tipo)){eg+=m;if(r.tipo==='gasto'){cGas++;sGas+=m;}else{cPag++;sPag+=m;}}
     if(r.tipo==='pendiente')pen+=m;
-    if(r.metodo_pago&&metodos[r.metodo_pago]!==undefined&&['pedido','cobro'].includes(r.tipo))metodos[r.metodo_pago]+=m;
+    if(r.metodo_pago){
+      const mId = (r.metodo_pago === 'mercado_pago' || r.metodo_pago === 'mp') ? 'mp' : r.metodo_pago;
+      if(metodos[mId] !== undefined && ['pedido','cobro'].includes(r.tipo)) metodos[mId] += m;
+    }
   });
   const sal=ing-eg;
   document.getElementById('scIng').textContent=fmt(ing);document.getElementById('scEg').textContent=fmt(eg);
