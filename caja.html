@@ -1913,10 +1913,17 @@ function aplicarReglasDropdowns(categoria, prefijo) {
   
   if (!selectSustrato || !selectFormato) return;
 
-  // Si no hay reglas para la categoría, mostrar todo (restaurar)
-  const regla = Object.keys(reglasMateriales).find(k => categoria.toLowerCase().includes(k.toLowerCase())) 
-                ? reglasMateriales[Object.keys(reglasMateriales).find(k => categoria.toLowerCase().includes(k.toLowerCase()))] 
-                : null;
+  // Búsqueda flexible de la regla por nombre de categoría
+  const catSearch = (categoria || "").toLowerCase();
+  const ruleKey = Object.keys(reglasMateriales).find(k => {
+    const kLow = k.toLowerCase();
+    return catSearch.includes(kLow) || kLow.includes(catSearch) || 
+           (catSearch.includes("tarjeta") && kLow.includes("tarjeta")) ||
+           (catSearch.includes("flyer") && kLow.includes("folleto")) ||
+           (catSearch.includes("lona") && kLow.includes("banner")) ||
+           (catSearch.includes("vinilo") && kLow.includes("ploteo"));
+  });
+  const regla = ruleKey ? reglasMateriales[ruleKey] : null;
   
   // Filtrar o restaurar Sustratos
   Array.from(selectSustrato.options).forEach(opt => {
