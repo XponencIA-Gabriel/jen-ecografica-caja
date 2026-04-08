@@ -1899,11 +1899,11 @@ function poblarSelectCatalogo() {
 
 // -- Reglas Inteligentes de Materiales --
 const reglasMateriales = {
-  "Banners y Lonas": { sustratos: ["Lona front", "Lona back", "Vinilo", "Tela bandera", "Canvas / Tela"], formatos: ["Personalizado", "100x70cm"] },
-  "Tarjetas y Entradas": { sustratos: ["Papel ilustración", "Papel obra", "Opalina", "Papel Mate", "Papel Brillante"], formatos: ["9x5cm", "8.5x5.5cm", "10x15cm", "Personalizado"] },
-  "Folletos y Volantes": { sustratos: ["Papel ilustración", "Papel obra", "Bond", "Vegetal", "Papel Mate", "Papel Brillante"], formatos: ["A4", "A5", "A6", "10x15cm", "Personalizado"] },
-  "Ploteo y Vinilos": { sustratos: ["Vinilo", "Vinilo microperforado", "Vinilo transparente", "Vinilo Autoadhesivo"], formatos: ["Personalizado", "100x70cm"] },
-  "Rígidos": { sustratos: ["PVC Espumado", "Forex", "Alto Impacto", "Polifan"], formatos: ["Personalizado", "100x70cm"] },
+  "Banners y Lonas": { sustratos: ["Lona", "Vinilo", "Tela bandera", "Canvas"], formatos: ["Personalizado", "100x70cm"] },
+  "Tarjetas y Entradas": { sustratos: ["Papel", "Opalina", "Ilustración"], formatos: ["9x5cm", "8.5x5.5cm", "10x15cm", "Personalizado"] },
+  "Folletos y Volantes": { sustratos: ["Papel", "Obra", "Bond", "Vegetal"], formatos: ["A4", "A5", "A6", "10x15cm", "Personalizado"] },
+  "Ploteo y Vinilos": { sustratos: ["Vinilo"], formatos: ["Personalizado", "100x70cm"] },
+  "Rígidos": { sustratos: ["PVC", "Forex", "Alto Impacto", "Polifan"], formatos: ["Personalizado", "100x70cm"] },
   "Textil": { sustratos: ["Canvas / Tela", "Tela bandera", "Friselina"], formatos: ["Personalizado"] }
 };
 
@@ -1913,35 +1913,47 @@ function aplicarReglasDropdowns(categoria, prefijo) {
   
   if (!selectSustrato || !selectFormato) return;
 
-  // Búsqueda flexible de la regla por nombre de categoría
+  // Búsqueda flexible de la regla por nombre de categoría (con alias robustos)
   const catSearch = (categoria || "").toLowerCase();
   const ruleKey = Object.keys(reglasMateriales).find(k => {
     const kLow = k.toLowerCase();
+    // Coincidencia mutua o por palabras clave clave de industria
     return catSearch.includes(kLow) || kLow.includes(catSearch) || 
            (catSearch.includes("tarjeta") && kLow.includes("tarjeta")) ||
            (catSearch.includes("flyer") && kLow.includes("folleto")) ||
            (catSearch.includes("lona") && kLow.includes("banner")) ||
-           (catSearch.includes("vinilo") && kLow.includes("ploteo"));
+           (catSearch.includes("vinilo") && kLow.includes("ploteo")) ||
+           (catSearch.includes("publicidad") && kLow.includes("banner")) ||
+           (catSearch.includes("gigantograf") && kLow.includes("banner")) ||
+           (catSearch.includes("gran formato") && kLow.includes("banner")) ||
+           (catSearch.includes("carteler") && kLow.includes("banner"));
   });
   const regla = ruleKey ? reglasMateriales[ruleKey] : null;
   
-  // Filtrar o restaurar Sustratos
+  // Filtrar o restaurar Sustratos con coincidencia parcial (Case-Insensitive)
+  const mPermitidos = regla ? (regla.sustratos || []) : null;
   Array.from(selectSustrato.options).forEach(opt => {
-    if (opt.value === "") return; // Mantener opción vacía
-    if (regla && regla.sustratos) {
-      opt.style.display = regla.sustratos.includes(opt.value) ? '' : 'none';
-      if (!regla.sustratos.includes(opt.value) && selectSustrato.value === opt.value) selectSustrato.value = "";
+    if (opt.value === "") return;
+    if (mPermitidos) {
+      const optVal = opt.value.toLowerCase();
+      // Si el material permitido está contenido en la opción o viceversa
+      const matches = mPermitidos.some(m => optVal.includes(m.toLowerCase()) || m.toLowerCase().includes(optVal));
+      opt.style.display = matches ? '' : 'none';
+      if (!matches && selectSustrato.value === opt.value) selectSustrato.value = "";
     } else {
-      opt.style.display = ''; // Mostrar todo
+      opt.style.display = ''; // Restaurar todo si no hay regla
     }
   });
 
-  // Filtrar o restaurar Formatos
+  // Filtrar o restaurar Formatos con coincidencia parcial
+  const fPermitidos = regla ? (regla.formatos || []) : null;
   Array.from(selectFormato.options).forEach(opt => {
     if (opt.value === "") return;
-    if (regla && regla.formatos) {
-      opt.style.display = regla.formatos.includes(opt.value) ? '' : 'none';
-      if (!regla.formatos.includes(opt.value) && selectFormato.value === opt.value) selectFormato.value = "";
+    if (fPermitidos) {
+      const optVal = opt.value.toLowerCase();
+      const matches = fPermitidos.some(f => optVal.includes(f.toLowerCase()) || f.toLowerCase().includes(optVal));
+      opt.style.display = matches ? '' : 'none';
+      if (!matches && selectFormato.value === opt.value) selectFormato.value = "";
     } else {
       opt.style.display = '';
     }
