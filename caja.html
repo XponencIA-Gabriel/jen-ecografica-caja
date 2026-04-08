@@ -518,7 +518,7 @@ body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink);min-h
       </select></div><div class="fg"><label>Terminación</label>
       <select id="fTerminacion">
         <option value="">—</option>
-        <option value="Sin terminación">Sin terminación</option><option value="Plastificado mate">Plastificado mate</option><option value="Plastificado brillo">Plastificado brillo</option><option value="Barniz UV">Barniz UV</option><option value="Troquelado">Troquelado</option><option value="Encuadernado espiral">Encuadernado espiral</option><option value="Encuadernado anillado">Encuadernado anillado</option><option value="Con ojetillos">Con ojetillos</option>
+        <option value="Sin terminación">Sin terminación</option><option value="Plastificado mate">Plastificado mate</option><option value="Plastificado brillo">Plastificado brillo</option><option value="Barniz UV">Barniz UV</option><option value="Troquelado">Troquelado</option><option value="Encuadernado espiral">Encuadernado espiral</option><option value="Encuadernado anillado">Encuadernado anillado</option><option value="Plegado">Plegado</option><option value="Laminado soft touch">Laminado soft touch</option><option value="Con ojetillos">Con ojetillos</option><option value="Refuerzo perimetral">Refuerzo perimetral</option><option value="Bolsillo">Bolsillo</option><option value="Otro (especificar)">Otro (especificar)</option>
       </select></div></div>
                 <div class="g2" style="margin-bottom:8px">
                   <div class="fg">
@@ -1441,12 +1441,64 @@ function renderOpcionesImprenta(){
   ];
   el.innerHTML = grupos.map(g=>{
     const opts = (opciones[g.key]||[]);
-    return `<div class="fg"><label>${g.lbl}</label>
-      <select id="${g.id}">
+    const onchange = g.id==='fSustrato' ? 'onchange="checkIntelligentFields()"' : '';
+    return `<div class="fg" data-field-id="${g.id}"><label>${g.lbl}</label>
+      <select id="${g.id}" ${onchange}>
         <option value="">—</option>
         ${opts.map(o=>`<option value="${escH(o)}">${escH(o)}</option>`).join('')}
       </select></div>`;
   }).join('');
+}
+
+function checkIntelligentFields() {
+  const sus = document.getElementById('fSustrato')?.value || "";
+  const gramRow = document.querySelector('[data-field-id="fGramaje"]');
+  const gramSel = document.getElementById('fGramaje');
+  const termSel = document.getElementById('fTerminacion');
+  const formSel = document.getElementById('fFormato');
+  
+  const isPaper = /papel|ilustracion|obra|cartulina|vegetal|bond|satinado/i.test(sus);
+  const isLona  = /lona|canvas|tela/i.test(sus);
+  const isVinilo = /vinilo/i.test(sus);
+  const isRigid = /pvc|forex|acrilico|madera|polifan/i.test(sus);
+
+  // 1. Gramaje: Solo para papel
+  if (gramRow) {
+    gramRow.style.display = isPaper ? '' : 'none';
+    if (!isPaper && gramSel) gramSel.value = ""; 
+  }
+
+  // 2. Filtrado de Terminaciones
+  if (termSel) {
+    Array.from(termSel.options).forEach(opt => {
+      const val = opt.value.toLowerCase();
+      if (!val || val === "—" || val === "sin terminación" || val === "otro (especificar)") {
+        opt.style.display = '';
+        return;
+      }
+      
+      let visible = true;
+
+      if (isLona) {
+        if (!/ojetillo|refuerzo|bolsillo/i.test(val)) visible = false;
+      } else if (isPaper) {
+        if (/ojetillo|refuerzo|bolsillo/i.test(val)) visible = false;
+      } else if (isVinilo || isRigid) {
+        if (!/troquelado|laminado soft touch/i.test(val)) visible = false;
+      }
+
+      opt.style.display = visible ? '' : 'none';
+      if (!visible && termSel.value === opt.value) termSel.value = "";
+    });
+  }
+
+  // 3. Sugerencia de Formato
+  if (formSel && !formSel.value) {
+    if (isLona || isVinilo) {
+      const m2Opt = Array.from(formSel.options).find(o => /m2|metro|lineal|personalizado/i.test(o.value));
+      if (m2Opt) formSel.value = m2Opt.value;
+    }
+  }
 }
 
 function actualizarResumenOP(){
@@ -1847,10 +1899,12 @@ function poblarSelectCatalogo() {
 
 // -- Reglas Inteligentes de Materiales --
 const reglasMateriales = {
-  "Banners y Lonas": { sustratos: ["Lona front", "Lona back", "Vinilo", "Tela bandera"], formatos: ["Personalizado"] },
-  "Tarjetas y Entradas": { sustratos: ["Papel ilustración", "Papel obra", "Opalina"], formatos: ["9x5cm", "8.5x5.5cm", "10x15cm", "Personalizado"] },
-  "Folletos y Volantes": { sustratos: ["Papel ilustración", "Papel obra", "Bond"], formatos: ["A4", "A5", "A6", "10x15cm", "Personalizado"] },
-  "Ploteo y Vinilos": { sustratos: ["Vinilo", "Vinilo microperforado", "Vinilo transparente"], formatos: ["Personalizado", "100x70cm"] }
+  "Banners y Lonas": { sustratos: ["Lona front", "Lona back", "Vinilo", "Tela bandera", "Canvas / Tela"], formatos: ["Personalizado", "100x70cm"] },
+  "Tarjetas y Entradas": { sustratos: ["Papel ilustración", "Papel obra", "Opalina", "Papel Mate", "Papel Brillante"], formatos: ["9x5cm", "8.5x5.5cm", "10x15cm", "Personalizado"] },
+  "Folletos y Volantes": { sustratos: ["Papel ilustración", "Papel obra", "Bond", "Vegetal", "Papel Mate", "Papel Brillante"], formatos: ["A4", "A5", "A6", "10x15cm", "Personalizado"] },
+  "Ploteo y Vinilos": { sustratos: ["Vinilo", "Vinilo microperforado", "Vinilo transparente", "Vinilo Autoadhesivo"], formatos: ["Personalizado", "100x70cm"] },
+  "Rígidos": { sustratos: ["PVC Espumado", "Forex", "Alto Impacto", "Polifan"], formatos: ["Personalizado", "100x70cm"] },
+  "Textil": { sustratos: ["Canvas / Tela", "Tela bandera", "Friselina"], formatos: ["Personalizado"] }
 };
 
 function aplicarReglasDropdowns(categoria, prefijo) {
@@ -1896,6 +1950,7 @@ function seleccionarProductoRapido() {
     const qty = parseFloat(document.getElementById('fCantidad').value) || 1;
     document.getElementById('fMonto').value = Math.round(prod.precio_ars * qty * 100) / 100;
     aplicarReglasDropdowns(prod.categoria_nombre, 'f');
+    if (typeof checkIntelligentFields === 'function') checkIntelligentFields();
     calcMovPedido();
   }
 }
@@ -1909,6 +1964,7 @@ function seleccionarProductoModal() {
     const qty = parseFloat(document.getElementById('opCantidad').value) || 1;
     document.getElementById('opPrecio').value = Math.round(prod.precio_ars * qty * 100) / 100;
     aplicarReglasDropdowns(prod.categoria_nombre, 'op');
+    // Para el modal usamos una lógica similar pero el campo se llama distinto.
     calcOP();
   }
 }
